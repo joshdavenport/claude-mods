@@ -8,7 +8,7 @@ Bring extra clarity to Claude's responses. Uses a custom markdown render over Cl
 - **Headings:** every level in one colour, told apart by the line under it: `=` for h1, `-` for h2, `·` for h3, a spaced grey `· · ·` for h4, and none below that.
 - **Labels:** bold lead labels such as **Cause:** and **Next:** take an icon, and a heading takes the icon of its first word ("How it works" gets How's).
 - **Marks:** `✓`, `✗`, `→` and `├──` tree lines are coloured.
-- **Reply rules:** a section added to the system prompt teaches the model the pill words and labels, and to close every reply with a "What I need from you" section. Runs where nothing draws (print, SDK) don't get it.
+- **Reply rules:** a section added to the system prompt teaches the model the pill words and labels, and to close every turn with a "What I need from you" section. Runs where nothing draws (print, SDK) don't get it.
 
 Only the display changes: the stored message keeps its markdown (ctrl+o shows it).
 
