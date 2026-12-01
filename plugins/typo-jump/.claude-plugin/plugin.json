@@ -1,6 +1,6 @@
 {
   "name": "typo-jump",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Ctrl+W in the prompt box jumps the cursor to the next misspelled word, the ones spell checking underlines, wrapping back to the first.",
   "author": {
     "name": "Josh"
