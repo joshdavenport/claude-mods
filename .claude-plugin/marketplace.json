@@ -32,6 +32,11 @@
       "name": "skill-prompt-view",
       "source": "./plugins/skill-prompt-view",
       "description": "Shows each skill's expanded prompt inline in the transcript, as the model received it"
+    },
+    {
+      "name": "typo-jump",
+      "source": "./plugins/typo-jump",
+      "description": "Ctrl+W in the prompt box jumps the cursor to the next misspelled word, the ones spell checking underlines, wrapping back to the first."
     }
   ]
 }

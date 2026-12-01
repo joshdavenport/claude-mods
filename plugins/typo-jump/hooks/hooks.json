@@ -1,0 +1,4 @@
+{
+  "description": "A prompt.edit hook that turns Ctrl+W into a jump to the next misspelled word",
+  "modules": ["./register.ts"]
+}

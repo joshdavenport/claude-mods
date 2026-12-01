@@ -9,6 +9,7 @@ A set of [Claude Code](https://claude.com/claude-code) mods: plugins built on fu
 | [md-glow](plugins/md-glow)                     | Offers each markdown file written in the session for viewing in a pane, rendered by the local `glow` CLI.                                                                      |
 | [skill-augment](plugins/skill-augment)         | Adds your own markdown to the prompts of skills you can't edit, such as those shipped in plugins.                                                                              |
 | [skill-prompt-view](plugins/skill-prompt-view) | Shows each skill's expanded prompt inline in the transcript, as the model received it.                                                                                         |
+| [typo-jump](plugins/typo-jump)                 | Ctrl+W in the prompt box jumps the cursor to the next misspelled word, the ones spell checking underlines.                                                                     |
 
 ## Install
 
@@ -23,14 +24,14 @@ Or from a shell, all of them:
 
 ```sh
 claude plugin marketplace add joshdavenport/claude-mods
-for mod in clarity grill-q-prompt md-glow skill-augment skill-prompt-view; do
+for mod in clarity grill-q-prompt md-glow skill-augment skill-prompt-view typo-jump; do
   claude plugin install "$mod@joshdavenport-mods"
 done
 ```
 
 `claude plugin marketplace update joshdavenport-mods`, then `claude plugin update <mod>@joshdavenport-mods`, picks up a new release.
 
-Hooks modules load only in a workspace whose trust dialog has been accepted. Each mod's README lists anything else it needs (clarity wants a Nerd Font, md-glow wants `glow` on your machine).
+Hooks modules load only in a workspace whose trust dialog has been accepted. Each mod's README lists anything else it needs (clarity wants a Nerd Font, md-glow wants `glow` on your machine, typo-jump wants spell checking on and a spell checker such as `aspell`).
 
 ### From a local checkout
 
@@ -39,7 +40,7 @@ To work on the mods, add the checkout itself as the marketplace instead of the G
 ```sh
 git clone git@github.com:joshdavenport/claude-mods.git ~/Projects/claude-mods
 claude plugin marketplace add ~/Projects/claude-mods
-for mod in clarity grill-q-prompt md-glow skill-augment skill-prompt-view; do
+for mod in clarity grill-q-prompt md-glow skill-augment skill-prompt-view typo-jump; do
   claude plugin install "$mod@joshdavenport-mods"
 done
 ```

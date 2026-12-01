@@ -105,4 +105,23 @@ Write in British English, and end with a one-line "Thanks" to contributors.
     files: { '.claude/skills/release-notes/SKILL.md': releaseNotesSkill },
     steps: [{ prompt: '/release-notes' }],
   },
+  {
+    mod: 'typo-jump',
+    columns: 100,
+    rows: 20,
+    // Nothing is sent, so the welcome banner sits above the box: start at its top
+    // rule (the capture's first; an entity, as the HTML holds it).
+    cropFrom: { text: '&#9472;&#9472;&#9472;' },
+    caret: true,
+    settings: { spellcheck: { enabled: true, language: 'en_GB' } },
+    // Typed, never sent. From one cell in (at the very start Ctrl+W never reaches the
+    // mod), Ctrl+W jumps to "chek", whose underline Claude Code drops while the caret
+    // is on it; "failes" stays underlined, the next jump.
+    steps: [
+      { type: 'Can you chek the deploy script? It retries twice and then failes silently.' },
+      { key: 'home' },
+      { key: 'right' },
+      { key: 'ctrl+w' },
+    ],
+  },
 ]
