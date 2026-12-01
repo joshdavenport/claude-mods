@@ -4,16 +4,22 @@
 import type { CropFrom } from './render.ts'
 
 /**
- * `prompt`: typed and submitted. `click`: a mouse click on the first place the
- * screen shows that text, such as a button's label. Each waits for the screen to settle.
+ * `prompt`: typed and submitted. `type`: typed and left in the box. `key`: one
+ * key press, in Rex's key syntax (`ctrl+w`). `click`: a mouse click on the first
+ * place the screen shows that text, such as a button's label. Each waits for the
+ * screen to settle.
  */
-export type Step = { prompt: string } | { click: string }
+export type Step = { prompt: string } | { type: string } | { key: string } | { click: string }
 
 export type Scenario = {
   mod: string
   columns: number
   rows: number
   permissionMode?: 'default' | 'acceptEdits'
+  /** Draws the terminal's cursor, which a capture leaves out, for a mod that moves it. */
+  caret?: boolean
+  /** Settings layered over the showcase's own, for a mod that needs one turned on. */
+  settings?: Record<string, unknown>
   /** Where the image starts; `prompt` when left out. */
   cropFrom?: CropFrom
   /** Files written into the demo folder, keyed by relative path. */

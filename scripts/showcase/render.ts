@@ -55,6 +55,51 @@ export const crop = (capture: string, from: CropFrom, rows: number): string[] =>
   return kept.filter((l, i) => !(isBlank(l) && i > 0 && isBlank(kept[i - 1] ?? '')))
 }
 
+/** A cell of the visible screen, 1-based, as a terminal's cursor reports it. */
+export type Cursor = { row: number; column: number }
+
+/** One drawn character of a capture line, an entity or a tag (which takes no cell). */
+const TOKEN = /<[^>]*>|&[#\w]+;|[\s\S]/gu
+
+/** How many cells a token takes: none for a tag, two for an emoji, else one. */
+const cellsOf = (token: string) => {
+  if (token.startsWith('<')) return 0
+  const code = /^&#(\d+);$/.exec(token)?.[1]
+  const char = code === undefined ? token : String.fromCodePoint(Number(code))
+  return /\p{Emoji_Presentation}/u.test(char) ? 2 : 1
+}
+
+/**
+ * Draws the terminal's cursor into the capture as an inverted cell, since a
+ * capture holds no caret. The screen is the capture's last `rows` lines; a
+ * cursor past the end of its line's text gets blank cells up to it.
+ */
+export const withCaret = (capture: string, { row, column }: Cursor, rows: number): string => {
+  const inner = capture.replace(/^<div style="[^"]*">/, '').replace(/<\/div>\s*$/, '')
+  const lines = inner.split('\n')
+  const index = lines.length - rows + row - 1
+  const line = lines[index]
+  if (line === undefined) throw new Error(`the cursor's row ${row} is outside the capture`)
+
+  let cells = 0
+  let out = ''
+  let placed = false
+  for (const token of line.match(TOKEN) ?? []) {
+    const width = cellsOf(token)
+    if (!placed && width > 0 && cells === column - 1) {
+      out += `<span class="caret">${token}</span>`
+      placed = true
+    } else {
+      out += token
+    }
+    cells += width
+  }
+  if (!placed) out += ' '.repeat(Math.max(column - 1 - cells, 0)) + '<span class="caret"> </span>'
+
+  lines[index] = out
+  return capture.replace(inner, lines.join('\n'))
+}
+
 /**
  * Puts each non-ASCII character (other than a space or an emoji, which takes two
  * cells) in a box one cell wide. A glyph the font lacks comes from a fallback font
@@ -91,6 +136,7 @@ export const page = (lines: string[], columns: number) => {
   /* Rex's link runs on over the cell padding after it, so no underline. */
   .screen a { color: inherit; text-decoration: none; }
   .cell { display: inline-block; width: 1ch; }
+  .caret, .caret * { background: #e6e6e6; color: ${BACKGROUND}; text-decoration: none; }
 </style>
 <div class="frame"><div class="screen">${lines.map(gridded).join('\n')}</div></div>
 `
@@ -114,14 +160,15 @@ export const screenshot = (htmlPath: string, pngPath: string, width: number, hei
   )
 }
 
-/** Crops, frames and screenshots one capture. */
+/** Draws the caret at `caret` when given, then crops, frames and screenshots one capture. */
 export const render = (
   capture: string,
-  { columns, rows, from }: { columns: number; rows: number; from: CropFrom },
+  { columns, rows, from, caret }: { columns: number; rows: number; from: CropFrom; caret?: Cursor },
   htmlPath: string,
   pngPath: string,
 ) => {
-  const { html, width, height } = page(crop(capture, from, rows), columns)
+  const drawn = caret === undefined ? capture : withCaret(capture, caret, rows)
+  const { html, width, height } = page(crop(drawn, from, rows), columns)
   writeFileSync(htmlPath, html)
   screenshot(htmlPath, pngPath, width, height)
 }

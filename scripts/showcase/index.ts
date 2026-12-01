@@ -12,13 +12,20 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { render } from './render.ts'
+import { render, type Cursor } from './render.ts'
 import { scenarios, type Scenario } from './scenarios.ts'
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const OUT = join(ROOT, 'docs/showcase')
 const MARKETPLACE = 'joshdavenport-mods'
-const MODS = ['clarity', 'grill-q-prompt', 'md-glow', 'skill-augment', 'skill-prompt-view']
+const MODS = [
+  'clarity',
+  'grill-q-prompt',
+  'md-glow',
+  'skill-augment',
+  'skill-prompt-view',
+  'typo-jump',
+]
 
 const rex = (...args: string[]) => execFileSync('rex', args, { encoding: 'utf8' })
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -37,15 +44,17 @@ const submitKey = (): string => {
 
 /**
  * Settings layered over the person's own: only `mod` enabled, no status line, no
- * vim mode, no prompt suggestions, and this repository's CLAUDE.md files (above the demo folder) unread.
+ * vim mode, no prompt suggestions, and this repository's CLAUDE.md files (above the demo folder) unread;
+ * then the scenario's own.
  */
-const settingsFor = (mod: string) =>
+const settingsFor = ({ mod, settings }: Scenario) =>
   JSON.stringify({
     enabledPlugins: Object.fromEntries(MODS.map(m => [`${m}@${MARKETPLACE}`, m === mod])),
     statusLine: { type: 'command', command: 'true' },
     editorMode: 'normal',
     promptSuggestionEnabled: false,
     claudeMdExcludes: [join(ROOT, 'CLAUDE.md'), join(ROOT, 'plugins/*/CLAUDE.md')],
+    ...settings,
   })
 
 class Terminal {
@@ -61,6 +70,22 @@ class Terminal {
   html = () => rex('capture', '-s', this.session, '-b', this.block, '--format=html')
   type = (text: string) => rex('send', '-s', this.session, '-b', this.block, text)
   key = (key: string) => rex('send-key', '-s', this.session, '-b', this.block, key)
+
+  /** Where the terminal's cursor stands: the `CSI row;col H` a VT capture ends with when asked. */
+  cursor(): Cursor {
+    const request = {
+      session_id: this.session,
+      block_id: this.block,
+      args: { format: 'vt', extra_cursor: true },
+    }
+    const { content } = JSON.parse(
+      rex('api', 'call', 'com.superlogical.terminal.format', JSON.stringify(request)),
+    ) as { content: string }
+    // oxlint-disable-next-line no-control-regex -- the escape is what VT ends with
+    const [, row, column] = /\x1b\[(\d+);(\d+)H$/.exec(content.trimEnd()) ?? []
+    if (row === undefined || column === undefined) throw new Error('the capture reported no cursor')
+    return { row: Number(row), column: Number(column) }
+  }
 
   /**
    * Clicks the middle of the first place the screen shows `label`, as an SGR mouse
@@ -133,7 +158,7 @@ const run = async (scenario: Scenario, submit: string) => {
     '--permission-mode',
     scenario.permissionMode ?? 'default',
     '--settings',
-    settingsFor(scenario.mod),
+    settingsFor(scenario),
   ]
   const layout = {
     block: {
@@ -166,6 +191,10 @@ const run = async (scenario: Scenario, submit: string) => {
         term.type(step.prompt)
         await sleep(300)
         term.key(submit)
+      } else if ('type' in step) {
+        term.type(step.type)
+      } else if ('key' in step) {
+        term.key(step.key)
       } else {
         term.click(step.click)
       }
@@ -175,7 +204,8 @@ const run = async (scenario: Scenario, submit: string) => {
     mkdirSync(OUT, { recursive: true })
     const png = join(OUT, `${scenario.mod}.png`)
     const from = scenario.cropFrom ?? 'prompt'
-    render(term.html(), { ...scenario, from }, join(dir, 'showcase.html'), png)
+    const caret = scenario.caret === true ? term.cursor() : undefined
+    render(term.html(), { ...scenario, from, caret }, join(dir, 'showcase.html'), png)
     console.log(`${scenario.mod}: ${png}`)
   } finally {
     rex('kill', session)
