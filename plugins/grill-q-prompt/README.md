@@ -24,12 +24,13 @@ See the [repository README](../../README.md#install) for installing every mod, o
 
 A question is `❓` followed by `Q<n>`, bold or not, in any case, as the
 `mattpocock-skills:grilling` skill writes them. A round prefix, `R<n>-Q<n>`,
-counts too:
+and a follow-up letter, `Q<n>a`, count too:
 
 ```
 ❓ **Q1** - **Storage**: Where do drafts live?
 ❓ q2. Per session or global?
 ❓ R2-Q1 Which port?
+❓ **Q2a** - **Gate**: Behind the switch?
 ```
 
 The template takes each question once, labelled as asked but lowercase, in
@@ -45,6 +46,13 @@ The box is left alone when:
 
 The first thing you type lands after the first label (`q1. `). If you move
 the cursor before typing, your typing goes where you put it.
+
+## Filling it on demand
+
+`/grill-q-prompt` fills the box from the latest reply, replacing whatever the
+box holds. Run it when a round didn't fill the box (a stray key was in it, or
+you resumed the session). A latest reply without questions leaves the box
+as it is.
 
 ## Requirements
 

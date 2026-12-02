@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'claude-code/testing'
+import { describe, expect, test, type Engine } from 'claude-code/testing'
 
-import { editIn, promptBoxOf } from './fixtures/prompt-box'
+import { editIn, messageOf, promptBoxOf } from './fixtures/prompt-box'
 
 /**
  * A main-loop turn that ended in `answer`, every other field filler.
@@ -12,6 +12,21 @@ const turnOf = (answer: string) => ({
   turnId: 'turn-1',
   reason: 'answer' as const,
 })
+
+/**
+ * A session starting at the terminal, then the person running
+ * `/grill-q-prompt` there.
+ */
+const runCommand = async ($: Engine) => {
+  await $.session.start({ cwd: '/work', surface: null, isInteractive: true })
+
+  return $.command.run({
+    command: 'grill-q-prompt',
+    args: '',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+}
 
 /**
  * The person typing `inputText` at `at` in `text` (the end, unless given),
@@ -94,6 +109,22 @@ describe('register', () => {
     expect(fills.map(({ text }) => text)).toEqual(['r2-q1. \nr2-q2. \nr3-q1. '])
   })
 
+  test('a lettered follow-up question keeps its letter', async ($, on) => {
+    const { fills } = promptBoxOf(on)
+
+    await $.turn.complete(
+      turnOf(
+        [
+          '❓ **Q2a** - **Gate**: Behind the switch?',
+          '❓ **Q2b (revised)** - **Scope**: Every gift?',
+          '❓ R2-Q3c Which host?',
+        ].join('\n\n'),
+      ),
+    )
+
+    expect(fills.map(({ text }) => text)).toEqual(['q2a. \nq2b. \nr2-q3c. '])
+  })
+
   test('a reply without questions leaves the box alone', async ($, on) => {
     const { fills } = promptBoxOf(on)
 
@@ -103,7 +134,7 @@ describe('register', () => {
   })
 
   test('a draft in the box is kept', async ($, on) => {
-    const { fills } = promptBoxOf(on, 'actually, one thing first')
+    const { fills } = promptBoxOf(on, { draft: 'actually, one thing first' })
 
     await $.turn.complete(turnOf(ROUND))
 
@@ -128,6 +159,40 @@ describe('register', () => {
     })
 
     expect(fills).toEqual([])
+  })
+
+  describe('/grill-q-prompt', () => {
+    test("fills the box from the latest reply's questions", async ($, on) => {
+      const { fills } = promptBoxOf(on, {
+        messages: [
+          messageOf('assistant', '❓ **Q1** - **Old**: Answered already?'),
+          messageOf('user', 'q1. yes'),
+          messageOf('assistant', ROUND),
+          messageOf('user', '/grill-q-prompt'),
+        ],
+      })
+
+      await runCommand($)
+
+      expect(fills.map(({ text, mode }) => ({ text, mode }))).toEqual([
+        { text: 'q1. \nq2. \nq3. ', mode: 'replace' },
+      ])
+    })
+
+    test('a latest reply without questions leaves the box alone', async ($, on) => {
+      const { fills } = promptBoxOf(on, {
+        messages: [
+          messageOf('assistant', ROUND),
+          messageOf('user', 'q1. yes\nq2. yes\nq3. yes'),
+          messageOf('assistant', 'Done. Q1 to Q3 are settled.'),
+        ],
+      })
+
+      const { text } = await runCommand($)
+
+      expect(fills).toEqual([])
+      expect(text).toBe('The latest reply asks no ❓ questions.')
+    })
   })
 
   describe('typing into the template', () => {

@@ -1,12 +1,12 @@
 # grill-q-prompt
 
-A `turn.complete` hook that fills the empty prompt box with a `qN. ` answer template when a reply asks numbered `❓ Q<n>` questions. The root `CLAUDE.md` holds the rules every plugin here shares.
+A `turn.complete` hook that fills the empty prompt box with a `qN. ` answer template when a reply asks numbered `❓ Q<n>` questions, and `/grill-q-prompt`, which fills it from the latest reply on demand. The root `CLAUDE.md` holds the rules every plugin here shares.
 
 ## Testing
 
-- `tests/fixtures/prompt-box.ts` already answers `prompt.read`, `prompt.fill`, `prompt.edit` and `turn.complete`. Raise an edit with its `editIn`: the test engine runs `$.prompt.edit`, but its type omits it.
+- `tests/fixtures/prompt-box.ts` already answers `prompt.read`, `prompt.fill`, `prompt.edit`, `turn.complete`, `session.start`, `session.messages` and `command.register`. Raise an edit with its `editIn`: the test engine runs `$.prompt.edit`, but its type omits it.
 - **A test hook standing in for a `$` call answers `{ value }`** (`prompt.read` returns `{ value: { text, cursor } }`). A bare result skips the plugin's hook.
-- Behaviour changes go tests first, through `$.turn.complete` against `promptBoxOf`.
+- Behaviour changes go tests first, through `$.turn.complete` or `$.command.run` against `promptBoxOf`.
 
 ## Verifying against the real binary
 

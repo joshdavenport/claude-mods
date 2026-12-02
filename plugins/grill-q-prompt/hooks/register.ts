@@ -1,11 +1,16 @@
-import type { On } from 'claude-code'
+import type { EngineInterface, On } from 'claude-code'
+
+/**
+ * The slash command that fills the box from the latest reply on demand.
+ */
+const COMMAND = 'grill-q-prompt'
 
 /**
  * A question as the grilling skill opens one (`❓ **Q1** - **title**: …`),
- * bold or not, any case, optionally in a numbered round (`❓ R2-Q1`); the
- * label is the match.
+ * bold or not, any case, optionally in a numbered round (`❓ R2-Q1`) or
+ * lettered as a follow-up (`❓ Q2a`); the label is the match.
  */
-const QUESTION = /(?<=❓\s*\**)(?:R\d+-)?Q\d+\b/gi
+const QUESTION = /(?<=❓\s*\**)(?:R\d+-)?Q\d+[a-z]?\b/gi
 
 /**
  * The answer template for a reply: a line per question it asks, labelled as
@@ -26,11 +31,30 @@ function templateOf(answer: string): string | undefined {
 let filled: string | undefined
 
 /**
+ * Puts `template` in the box in place of what's there, remembering it for
+ * the first edit after.
+ *
+ * @param $ the engine
+ * @param template the answer template
+ * @returns whether the box took it
+ */
+async function fill($: EngineInterface, template: string): Promise<boolean> {
+  const { isFilled } = await $.prompt.fill({ text: template, mode: 'replace' })
+
+  filled = isFilled ? template : undefined
+
+  return isFilled
+}
+
+/**
  * Registers the `turn.complete` hook: when a reply asks numbered ❓
  * questions, the prompt box gets a `qN. ` (or `rN-qN. `) line for each,
  * ready to answer in.
  *
- * Also registers a `prompt.edit` hook: typing straight into a template just
+ * Also registers `/grill-q-prompt`, which does the same for the latest reply
+ * on demand, whatever the box holds.
+ *
+ * And a `prompt.edit` hook: typing straight into a template just
  * filled lands at the end of the first line rather than of the box, where
  * the fill left the cursor. Moving the cursor first, or any edit to the box but the first,
  * goes through as made.
@@ -50,15 +74,37 @@ export function register(on: On): void {
     const template = templateOf(e.answer)
 
     if (template !== undefined && (await $.prompt.read()).text.trim() === '') {
-      const { isFilled } = await $.prompt.fill({
-        text: template,
-        mode: 'replace',
-      })
-
-      filled = isFilled ? template : undefined
+      await fill($, template)
     }
 
     return result
+  })
+
+  on('session.start', async ($, e, next) => {
+    await $.command.register({
+      name: COMMAND,
+      description: "Fill the prompt box with the latest reply's ❓ questions",
+    })
+
+    return next(e)
+  })
+
+  // The recovery for a turn that didn't fill the box (a stray key in it, or
+  // a session resumed): the latest reply's template, over whatever is there.
+  on('command.run', { command: COMMAND }, async $ => {
+    const latest = (await $.session.messages()).findLast(
+      ({ role, text }) => role === 'assistant' && text !== '',
+    )
+    const template = latest && templateOf(latest.text)
+
+    if (template === undefined) {
+      return { text: 'The latest reply asks no ❓ questions.', isTextDisplayOnly: true }
+    }
+
+    return {
+      text: (await fill($, template)) ? 'Filled the prompt box.' : "Couldn't fill the prompt box.",
+      isTextDisplayOnly: true,
+    }
   })
 
   on('prompt.edit', ($, e, next) => {
