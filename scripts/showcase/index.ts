@@ -20,6 +20,7 @@ const OUT = join(ROOT, 'docs/showcase')
 const MARKETPLACE = 'joshdavenport-mods'
 const MODS = [
   'clarity',
+  'clarity-needed-prompt',
   'grill-q-prompt',
   'md-glow',
   'skill-augment',
@@ -43,13 +44,15 @@ const submitKey = (): string => {
 }
 
 /**
- * Settings layered over the person's own: only `mod` enabled, no status line, no
+ * Settings layered over the person's own: only `mod` (and the mods it needs) enabled, no status line, no
  * vim mode, no prompt suggestions, and this repository's CLAUDE.md files (above the demo folder) unread;
  * then the scenario's own.
  */
-const settingsFor = ({ mod, settings }: Scenario) =>
+const settingsFor = ({ mod, with: alongside = [], settings }: Scenario) =>
   JSON.stringify({
-    enabledPlugins: Object.fromEntries(MODS.map(m => [`${m}@${MARKETPLACE}`, m === mod])),
+    enabledPlugins: Object.fromEntries(
+      MODS.map(m => [`${m}@${MARKETPLACE}`, m === mod || alongside.includes(m)]),
+    ),
     statusLine: { type: 'command', command: 'true' },
     editorMode: 'normal',
     promptSuggestionEnabled: false,

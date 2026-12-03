@@ -9,6 +9,9 @@ const COMMAND = 'grill-q-prompt'
  * A question as the grilling skill opens one (`❓ **Q1** - **title**: …`),
  * bold or not, any case, optionally in a numbered round (`❓ R2-Q1`) or
  * lettered as a follow-up (`❓ Q2a`); the label is the match.
+ *
+ * clarity-needed-prompt stands aside for replies holding `❓ Q`, so a reply
+ * with both a round and a "What I need from you" list fills from here.
  */
 const QUESTION = /(?<=❓\s*\**)(?:R\d+-)?Q\d+[a-z]?\b/gi
 

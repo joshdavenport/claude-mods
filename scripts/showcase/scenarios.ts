@@ -13,6 +13,8 @@ export type Step = { prompt: string } | { type: string } | { key: string } | { c
 
 export type Scenario = {
   mod: string
+  /** Other mods enabled beside it, for a mod that works on another's output. */
+  with?: string[]
   columns: number
   rows: number
   permissionMode?: 'default' | 'acceptEdits'
@@ -52,6 +54,17 @@ export const scenarios: Scenario[] = [
     steps: [
       {
         prompt: `Pretend we just moved this app's build from webpack to Vite. Give me a short status report: two steps done, one test that failed and why, one risk, and the decision I need to make about legacy browser support. ${noTools}`,
+      },
+    ],
+  },
+  {
+    mod: 'clarity-needed-prompt',
+    with: ['clarity'],
+    columns: 100,
+    rows: 40,
+    steps: [
+      {
+        prompt: `Pretend we just moved this app's build from webpack to Vite. In two lines, report that it's done, then close with exactly two numbered asks of me: a decision about legacy browser support, and adding a VITE_API_KEY environment variable. ${noTools}`,
       },
     ],
   },

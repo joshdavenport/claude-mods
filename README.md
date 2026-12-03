@@ -2,14 +2,15 @@
 
 A set of [Claude Code](https://claude.com/claude-code) mods: plugins built on function hooks that change how Claude Code looks and behaves. They live in one marketplace and share one version.
 
-| Mod                                            | What it does                                                                                                                                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [clarity](plugins/clarity)                     | Brings extra clarity to Claude's replies: status pills, labels with icons, distinct headings and a closing "What I need from you" section, drawn by its own markdown renderer. |
-| [grill-q-prompt](plugins/grill-q-prompt)       | When a reply asks a grilling round of numbered `❓ Q1`, `❓ Q2` questions, fills the empty prompt box with a `q1. `, `q2. ` answer template.                                   |
-| [md-glow](plugins/md-glow)                     | Offers each markdown file written in the session for viewing in a pane, rendered by the local `glow` CLI.                                                                      |
-| [skill-augment](plugins/skill-augment)         | Adds your own markdown to the prompts of skills you can't edit, such as those shipped in plugins.                                                                              |
-| [skill-prompt-view](plugins/skill-prompt-view) | Shows each skill's expanded prompt inline in the transcript, as the model received it.                                                                                         |
-| [typo-jump](plugins/typo-jump)                 | Ctrl+W in the prompt box jumps the cursor to the next misspelled word, the ones spell checking underlines.                                                                     |
+| Mod                                                    | What it does                                                                                                                                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [clarity](plugins/clarity)                             | Brings extra clarity to Claude's replies: status pills, labels with icons, distinct headings and a closing "What I need from you" section, drawn by its own markdown renderer. |
+| [clarity-needed-prompt](plugins/clarity-needed-prompt) | A complement to clarity: when a reply closes with a numbered "What I need from you" list, fills the empty prompt box with a `1. `, `2. ` answer template.                      |
+| [grill-q-prompt](plugins/grill-q-prompt)               | When a reply asks a grilling round of numbered `❓ Q1`, `❓ Q2` questions, fills the empty prompt box with a `q1. `, `q2. ` answer template.                                   |
+| [md-glow](plugins/md-glow)                             | Offers each markdown file written in the session for viewing in a pane, rendered by the local `glow` CLI.                                                                      |
+| [skill-augment](plugins/skill-augment)                 | Adds your own markdown to the prompts of skills you can't edit, such as those shipped in plugins.                                                                              |
+| [skill-prompt-view](plugins/skill-prompt-view)         | Shows each skill's expanded prompt inline in the transcript, as the model received it.                                                                                         |
+| [typo-jump](plugins/typo-jump)                         | Ctrl+W in the prompt box jumps the cursor to the next misspelled word, the ones spell checking underlines.                                                                     |
 
 ## Install
 
@@ -24,7 +25,7 @@ Or from a shell, all of them:
 
 ```sh
 claude plugin marketplace add joshdavenport/claude-mods
-for mod in clarity grill-q-prompt md-glow skill-augment skill-prompt-view typo-jump; do
+for mod in clarity clarity-needed-prompt grill-q-prompt md-glow skill-augment skill-prompt-view typo-jump; do
   claude plugin install "$mod@joshdavenport-mods"
 done
 ```
@@ -40,7 +41,7 @@ To work on the mods, add the checkout itself as the marketplace instead of the G
 ```sh
 git clone git@github.com:joshdavenport/claude-mods.git ~/Projects/claude-mods
 claude plugin marketplace add ~/Projects/claude-mods
-for mod in clarity grill-q-prompt md-glow skill-augment skill-prompt-view typo-jump; do
+for mod in clarity clarity-needed-prompt grill-q-prompt md-glow skill-augment skill-prompt-view typo-jump; do
   claude plugin install "$mod@joshdavenport-mods"
 done
 ```

@@ -1,0 +1,4 @@
+{
+  "description": "A turn.complete hook that fills the empty prompt box with an `N. ` line for each item of the reply's closing \"What I need from you\" list",
+  "modules": ["./register.ts"]
+}
