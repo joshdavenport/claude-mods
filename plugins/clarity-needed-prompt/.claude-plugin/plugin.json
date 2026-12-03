@@ -1,6 +1,6 @@
 {
   "name": "clarity-needed-prompt",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A complement to clarity: when a reply closes with a numbered \"What I need from you\" list, fills the empty prompt box with an answer template: one `N. ` line per item.",
   "author": {
     "name": "Josh"
